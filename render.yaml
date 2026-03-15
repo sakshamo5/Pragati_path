@@ -2,20 +2,21 @@ services:
   - type: web
     name: civic-issue-system
     env: python
+    pythonVersion: "3.12.9"
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --timeout 120
     envVars:
       - key: GROQ_API_KEY
-        sync: false          # set manually in Render dashboard
+        sync: false
       - key: GROQ_MODEL
         value: llama-3.3-70b-versatile
       - key: SECRET_KEY
-        generateValue: true  # Render auto-generates a secure random value
+        generateValue: true
       - key: RENDER
         value: "true"
       - key: FRONTEND_URL
-        sync: false          # set to your deployed frontend URL
+        sync: false
     disk:
       name: civic-data
-      mountPath: /opt/render/project/src
+      mountPath: /data        # ← moved away from the source directory
       sizeGB: 1
