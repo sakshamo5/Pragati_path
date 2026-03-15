@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>प्रगति-Path | Login</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@700&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(-45deg, #0f2460, #1e3c72, #2a5298, #1a4a8a);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle skyline overlay */
+        body::before {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background: url("https://svgshare.com/i/15Dq.svg") repeat-x;
+            background-size: contain;
+            opacity: 0.08;
+            animation: skylineMove 60s linear infinite;
+        }
+
+        @keyframes skylineMove {
+            from {
+                background-position: 0 0;
+            }
+
+            to {
+                background-position: 1000px 0;
+            }
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 950px;
+            min-height: 580px;
+            display: flex;
+            transform: scale(0.95);
+            animation: popIn 0.8s ease forwards;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.85);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .left-panel {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 60px 40px;
+            width: 45%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #ffd700;
+            animation: pulse 2.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.08);
+                opacity: 0.9;
+            }
+        }
+
+        .left-panel h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        .left-panel p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            line-height: 1.6;
+            max-width: 300px;
+        }
+
+        .right-panel {
+            padding: 60px 50px;
+            width: 55%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-container {
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .toggle-buttons {
+            display: flex;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            border-radius: 50px;
+            padding: 4px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            color: #6c757d;
+        }
+
+        .toggle-btn.active {
+            background: #1e3c72;
+            color: white;
+            box-shadow: 0 2px 8px rgba(30, 60, 114, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #1e3c72;
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+        }
+
+        .form-group select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 20px;
+            padding-right: 50px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 60, 114, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .error-message,
+        .success-message {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #363;
+            border: 1px solid #cfc;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            body { padding: 12px; align-items: flex-start; padding-top: 24px; }
+            .container {
+                flex-direction: column;
+                max-width: 480px;
+                min-height: auto;
+                border-radius: 16px;
+            }
+            .left-panel, .right-panel { width: 100%; }
+            .left-panel {
+                padding: 32px 24px 24px;
+            }
+            .left-panel h1 { font-size: 1.9rem; }
+            .left-panel p { font-size: .95rem; }
+            .logo { font-size: 2.4rem; margin-bottom: 14px; }
+            .brand-title { font-size: 2.2rem !important; }
+            /* Hide decorative feature list on small screens to save vertical space */
+            .left-panel > div:last-child { display: none; }
+            .right-panel { padding: 28px 22px; }
+        }
+        @media (max-width: 400px) {
+            body { padding: 8px; }
+            .left-panel { padding: 24px 16px 18px; }
+            .right-panel { padding: 22px 16px; }
+            .brand-title { font-size: 1.8rem !important; }
+            .form-group input, .form-group select { padding: 12px 14px; }
+            .toggle-btn { padding: 10px 12px; font-size: .85rem; }
+        }
+
+        .brand-title {
+            font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 3rem;
+            text-align: center;
+            background: linear-gradient(90deg, #0d6efd, #20c997);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin: 20px 0;
+            animation: fadeInDown 1s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="left-panel">
+            <i class="bi bi-bank2 logo" style="font-family:unset"></i>
+            <h1 class="brand-title">प्रगति-Path</h1>
+            <p style="margin-bottom:28px">Report issues, track progress, and build a better community</p>
+            <div style="text-align:left;width:100%;max-width:260px">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:.9rem;opacity:.92">
+                    <i class="bi bi-geo-alt-fill" style="color:#7dd3fc"></i><span>Auto-extract GPS location from
+                        photos</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:.9rem;opacity:.92">
+                    <i class="bi bi-cpu-fill" style="color:#a5b4fc"></i><span>AI-powered civic issue validation</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:.9rem;opacity:.92">
+                    <i class="bi bi-graph-up-arrow" style="color:#86efac"></i><span>Real-time analytics &amp; priority
+                        ranking</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:.9rem;opacity:.92">
+                    <i class="bi bi-shield-check-fill" style="color:#fbbf24"></i><span>Track complaint status
+                        end-to-end</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="form-container">
+                <div class="toggle-buttons">
+                    <button class="toggle-btn active" id="loginBtn">Login</button>
+                    <button class="toggle-btn" id="registerBtn">Register</button>
+                </div>
+
+                <div class="error-message" id="errorMessage"></div>
+                <div class="success-message" id="successMessage"></div>
+
+                <!-- Login Form -->
+                <form autocomplete="off" id="loginForm">
+                    <div class="form-group">
+                        <label for="loginUsername">Username</label>
+                        <input type="text" id="loginUsername" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" autocomplete="new-password" id="loginPassword" name="password" required>
+                    </div>
+                    <button type="submit" class="submit-btn" id="loginSubmitBtn">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                    </button>
+                </form>
+
+                <!-- Register Form -->
+                <form autocomplete="off" id="registerForm" style="display: none;">
+                    <div class="form-group">
+                        <label for="registerUsername">Username</label>
+                        <input type="text" id="registerUsername" name="username" required minlength="3">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <input type="password" autocomplete="new-password" id="registerPassword" name="password"
+                            required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userType">Account Type</label>
+                        <select id="userType" name="userType" required>
+                            <option value="">Select your role</option>
+                            <option value="civilian">Civilian</option>
+                            <option value="department_officer">Department Officer</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="submit-btn" id="registerSubmitBtn">
+                        <i class="bi bi-person-plus me-1"></i> Create Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const API_BASE_URL = "";  // same origin — Flask serves both API and HTML
+
+        function toast(msg, type = 'success') {
+            Toastify({
+                text: msg, duration: 3500, gravity: 'top', position: 'right',
+                style: { background: type === 'success' ? 'linear-gradient(135deg,#22c55e,#16a34a)' : type === 'error' ? 'linear-gradient(135deg,#ef4444,#b91c1c)' : 'linear-gradient(135deg,#3b82f6,#1d4ed8)', borderRadius: '12px' }
+            }).showToast();
+        }
+
+        loginBtn.addEventListener('click', () => {
+            loginBtn.classList.add('active');
+            registerBtn.classList.remove('active');
+            loginForm.style.display = 'block';
+            registerForm.style.display = 'none';
+            clearMessages();
+        });
+
+        registerBtn.addEventListener('click', () => {
+            registerBtn.classList.add('active');
+            loginBtn.classList.remove('active');
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+            clearMessages();
+        });
+
+        function clearMessages() {
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            successMessage.style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+        }
+
+
+        // Login form submission
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(loginForm);
+            const loginData = {
+                username: formData.get('username'),
+                password: formData.get('password')
+            };
+
+            try {
+                // Step 1: Login request (cookie gets set here if Flask is configured correctly)
+                const response = await fetch(`${API_BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(loginData),
+                    credentials: "include"
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Store in localStorage so it persists across tabs/browser restarts
+                    localStorage.setItem("civic_user", JSON.stringify(result.user));
+                    toast("Login successful! Redirecting…");
+                    setTimeout(() => {
+                        if (result.user.user_type === "civilian") {
+                            window.location.href = "/civilian-dashboard";
+                        } else {
+                            window.location.href = "/officer-dashboard";
+                        }
+                    }, 800);
+                } else {
+                    toast(result.message || "Login failed", "error");
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showError('Network error. Please try again.');
+            }
+        });
+
+        // Register form submission
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearMessages();
+
+            const formData = new FormData(registerForm);
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirmPassword');
+
+            if (password !== confirmPassword) {
+                showError('Passwords do not match');
+                return;
+            }
+
+            const registerData = {
+                username: formData.get('username'),
+                password: password,
+                user_type: formData.get('userType')
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(registerData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showSuccess('Registration successful! You can now login.');
+                    registerForm.reset();
+
+                    // Switch to login form after 2 seconds
+                    setTimeout(() => {
+                        loginBtn.click();
+                    }, 3000);
+                } else {
+                    showError(result.message || 'Registration failed');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showError('Network error. Please try again.');
+            }
+        });
+    </script>
+</body>
+
+</html>

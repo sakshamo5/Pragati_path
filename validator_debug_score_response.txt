@@ -1,0 +1,4 @@
+raw text: '070'
+model: openai/gpt-oss-20b
+finish_reason: stop
+usage: CompletionUsage(completion_tokens=216, prompt_tokens=457, total_tokens=673, completion_time=0.227615552, prompt_time=0.033351555, queue_time=0.046982945, total_time=0.260967107, completion_tokens_details={'reasoning_tokens': 206})

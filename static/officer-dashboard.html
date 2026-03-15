@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>प्रगति-Path | Officer Dashboard</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@700&display=swap"
+    rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  <style>
+    :root {
+      --nav-bg: linear-gradient(135deg, #0f2460 0%, #162d70 60%, #1a3a8f 100%);
+      --accent: #3b82f6;
+      --accent-dark: #1e3c72;
+      --glass: rgba(255, 255, 255, .78);
+      --glass-border: rgba(255, 255, 255, .5);
+      --shadow: 0 8px 32px rgba(31, 38, 135, .12);
+      --card-radius: 18px;
+      --bg: linear-gradient(140deg, #e8f0fe 0%, #f0f4ff 50%, #e2e8f0 100%);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: var(--nav-bg);
+      padding: .75rem 1.5rem;
+      box-shadow: 0 4px 24px rgba(15, 36, 96, .28);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .navbar-brand {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 1.45rem;
+      background: linear-gradient(90deg, #fff 20%, #a5c4ff 50%, #fff 80%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 3s linear infinite;
+    }
+
+    @keyframes shine {
+      to {
+        background-position: 200% center;
+      }
+    }
+
+    #logoutBtn {
+      border-radius: 50px;
+      padding: 5px 18px;
+      font-weight: 500;
+      border: 1.5px solid rgba(255, 255, 255, .5);
+      color: #fff;
+      background: rgba(255, 255, 255, .08);
+      transition: all .25s;
+    }
+
+    #logoutBtn:hover {
+      background: #fff;
+      color: var(--accent-dark);
+    }
+
+    /* Page Title */
+    .page-header {
+      padding: 28px 0 0;
+    }
+
+    .page-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-title i {
+      color: var(--accent);
+    }
+
+    /* Glass Card */
+    .g-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      padding: 24px;
+    }
+
+    /* Search bar */
+    .form-control {
+      border-radius: 12px;
+      border: 1.5px solid #d1d9f0;
+      padding: 10px 14px;
+      font-size: .93rem;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, .15);
+    }
+
+    .btn-search {
+      background: linear-gradient(135deg, #1e3c72, #3b82f6);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 10px 22px;
+      font-weight: 600;
+      transition: all .3s;
+    }
+
+    .btn-search:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, .3);
+      color: #fff;
+    }
+
+    .btn-reset {
+      background: rgba(100, 116, 139, .15);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 50px;
+      padding: 10px 18px;
+      font-weight: 500;
+      color: #475569;
+      transition: all .2s;
+    }
+
+    .btn-reset:hover {
+      background: #f1f5f9;
+    }
+
+    /* Table */
+    .officer-table {
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .officer-table thead {
+      background: linear-gradient(90deg, #0f2460, #1e3c72);
+      color: #fff;
+    }
+
+    .officer-table thead th {
+      padding: 13px 14px;
+      font-size: .78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .officer-table tbody tr {
+      transition: background .2s;
+    }
+
+    .officer-table tbody tr:hover {
+      background: rgba(59, 130, 246, .06);
+    }
+
+    .officer-table td {
+      padding: 12px 14px;
+      font-size: .86rem;
+      border-bottom: 1px solid #f0f4ff;
+      vertical-align: middle;
+    }
+
+    /* Status badges */
+    .badge-acknowledged {
+      background: #dcfce7;
+      color: #16a34a;
+      border-radius: 50px;
+      padding: 3px 12px;
+      font-size: .76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-pending {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 50px;
+      padding: 3px 12px;
+      font-size: .76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-completed {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-radius: 50px;
+      padding: 3px 12px;
+      font-size: .76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .cat-badge {
+      background: #e0e7ff;
+      color: #3730a3;
+      border-radius: 50px;
+      padding: 2px 10px;
+      font-size: .76rem;
+      font-weight: 600;
+    }
+
+    /* Score badge */
+    .score-high {
+      background: #dcfce7;
+      color: #16a34a;
+      border-radius: 50px;
+      padding: 2px 10px;
+      font-size: .76rem;
+      font-weight: 700;
+    }
+
+    .score-mid {
+      background: #fef3c7;
+      color: #b45309;
+      border-radius: 50px;
+      padding: 2px 10px;
+      font-size: .76rem;
+      font-weight: 700;
+    }
+
+    .score-low {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 50px;
+      padding: 2px 10px;
+      font-size: .76rem;
+      font-weight: 700;
+    }
+
+    /* Edit button */
+    .btn-edit {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 4px 14px;
+      font-size: .78rem;
+      font-weight: 600;
+      transition: all .2s;
+    }
+
+    .btn-edit:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, .3);
+    }
+
+    /* Modal */
+    .modal-content {
+      border-radius: 20px;
+      border: none;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #0f2460, #1e3c72);
+      color: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 24px;
+    }
+
+    .modal-header .btn-close {
+      filter: invert(1);
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #374151;
+      font-size: .85rem;
+      margin-bottom: 5px;
+    }
+
+    .form-check-label {
+      font-weight: 500;
+      color: #374151;
+    }
+
+    /* Caption text */
+    .caption-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: .83rem;
+      color: #475569;
+      font-style: italic;
+      max-height: 80px;
+      overflow-y: auto;
+    }
+
+    /* Auto refresh pill */
+    .refresh-pill {
+      background: rgba(34, 197, 94, .12);
+      border: 1px solid rgba(34, 197, 94, .3);
+      color: #16a34a;
+      border-radius: 50px;
+      padding: 4px 14px;
+      font-size: .78rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .refresh-dot {
+      width: 7px;
+      height: 7px;
+      background: #22c55e;
+      border-radius: 50%;
+      animation: blink 1.4s infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .3
+      }
+    }
+
+    /* Spinner */
+    #spinnerOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 36, 96, .42);
+      backdrop-filter: blur(3px);
+      align-items: center;
+      justify-content: center;
+    }
+
+    #spinnerOverlay.show {
+      display: flex;
+    }
+
+    .spinner-ring {
+      width: 52px;
+      height: 52px;
+      border: 5px solid rgba(255, 255, 255, .3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 991px) {
+      .navbar-brand { font-size: 1.15rem; }
+    }
+    @media (max-width: 768px) {
+      .page-title { font-size: 1.15rem; }
+      .g-card { padding: 16px 12px; }
+      /* Filter bar: stack vertically on phones */
+      .g-card .d-flex.flex-wrap { flex-direction: column; }
+      #filterDept, #searchConstituency { width: 100% !important; flex: unset !important; max-width: 100%; }
+      #filterDept { font-size: .88rem; }
+      .btn-search, .btn-reset { width: 100%; text-align: center; }
+      /* Table */
+      .officer-table thead th { font-size: .7rem; padding: 10px 8px; }
+      .officer-table td { font-size: .78rem; padding: 9px 8px; }
+      .cat-badge, .score-high, .score-mid, .score-low,
+      .badge-acknowledged, .badge-pending, .badge-completed {
+        font-size: .68rem; padding: 2px 7px;
+      }
+    }
+    @media (max-width: 480px) {
+      .navbar .d-flex { gap: 8px !important; }
+      .page-header { padding: 16px 0 0; }
+      .officer-table thead { display: none; }  /* hide header on very small — use card layout instead */
+      .officer-table tr { display: block; border-bottom: 2px solid #e0e7ff; padding: 10px 0; }
+      .officer-table td {
+        display: flex; justify-content: space-between;
+        align-items: center; border-bottom: none;
+        padding: 5px 10px;
+      }
+      .officer-table td::before {
+        content: attr(data-label);
+        font-weight: 600; font-size: .72rem; color: #64748b;
+        text-transform: uppercase; letter-spacing: .4px; flex-shrink: 0; margin-right: 8px;
+      }
+    }</style>
+</head>
+
+<body>
+
+  <div id="spinnerOverlay">
+    <div class="spinner-ring"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#"><i class="bi bi-bank2 me-2"
+          style="color:rgba(255,255,255,.85);-webkit-text-fill-color:initial"></i>प्रगति-Path</a>
+      <div class="d-flex align-items-center gap-3">
+        <span style="color:rgba(255,255,255,.7);font-size:.85rem"><i class="bi bi-shield-check me-1"></i>Officer
+          Portal</span>
+        <a href="/department" style="color:rgba(255,255,255,.85);font-size:.85rem;text-decoration:none;border:1.5px solid rgba(255,255,255,.35);border-radius:50px;padding:5px 14px;transition:all .25s"
+           onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='transparent'">
+          <i class="bi bi-graph-up-arrow me-1"></i>Analytics
+        </a>
+        <button id="logoutBtn"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4 pb-5">
+
+    <!-- Page header -->
+    <div class="page-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="page-title"><i class="bi bi-person-badge-fill"></i>Officer Dashboard</div>
+      <div class="refresh-pill">
+        <div class="refresh-dot"></div>Live – auto-refresh every 30s
+      </div>
+    </div>
+
+    <!-- Search / Filters -->
+    <div class="g-card mb-4">
+      <div class="d-flex gap-2 flex-wrap align-items-center">
+        <!-- 1️⃣ Department (category) – filter first -->
+        <div style="flex:0 0 220px;position:relative">
+          <i class="bi bi-building"
+            style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#94a3b8;pointer-events:none"></i>
+          <select id="filterDept" class="form-control" style="padding-left:36px">
+            <option value="">All Departments</option>
+            <option>Road</option>
+            <option>Water</option>
+            <option>Electricity</option>
+            <option>Sanitation</option>
+            <option>Street Light</option>
+            <option>Drainage</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <!-- 2️⃣ Constituency – filter within chosen dept -->
+        <div style="flex:1;min-width:180px;position:relative">
+          <i class="bi bi-geo-alt"
+            style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#94a3b8"></i>
+          <input type="text" id="searchConstituency" class="form-control" style="padding-left:36px"
+            placeholder="Filter by constituency…">
+        </div>
+        <button class="btn-search" onclick="fetchIssues()"><i class="bi bi-funnel me-1"></i>Filter</button>
+        <button class="btn-reset" onclick="resetFilters()"><i class="bi bi-arrow-counterclockwise me-1"></i>All Issues</button>
+      </div>
+    </div>
+
+    <!-- Issues Table -->
+    <div class="g-card">
+      <div class="table-responsive officer-table">
+        <table class="table table-borderless mb-0" id="issuesTable">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Constituency</th>
+              <th>Location / GPS</th>
+              <th>Image Taken</th>
+              <th>Photo</th>
+              <th>Civic Score</th>
+              <th>Upvotes</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Update Issue</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Issue info (read-only context) -->
+          <div id="issueInfoPanel" class="g-card mb-4" style="background:rgba(248,250,252,.8);padding:16px 18px">
+            <div style="font-size:.85rem;color:#374151">
+              <div><strong>Caption: </strong><em id="issueCaptionDisplay" style="color:#6b7280">N/A</em></div>
+              <div class="mt-2"><strong>AI Civic Score: </strong><span id="issueScoreDisplay"></span></div>
+              <div class="mt-2"><strong><i class="bi bi-geo-alt-fill text-primary me-1"></i>EXIF Location:
+                </strong><span id="issueExifLocation" style="color:#374151"></span></div>
+              <div class="mt-1"><strong><i class="bi bi-clock text-primary me-1"></i>Image Taken: </strong><span
+                  id="issueExifTs" style="color:#374151"></span></div>
+            </div>
+          </div>
+
+          <form id="editForm">
+            <input type="hidden" id="editIssueId">
+            <div class="row g-3">
+              <div class="col-12">
+                <div class="form-check">
+                  <input type="checkbox" id="acknowledged" class="form-check-input">
+                  <label for="acknowledged" class="form-check-label"><i
+                      class="bi bi-check2-circle me-1 text-success"></i>Mark as Acknowledged</label>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label"><i class="bi bi-person-check me-1"></i>Assign To</label>
+                <input type="text" id="assignedTo" class="form-control" placeholder="Officer name">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label"><i class="bi bi-calendar-check me-1"></i>Deadline</label>
+                <input type="date" id="maxDeadline" class="form-control">
+              </div>
+              <div class="col-12">
+                <label class="form-label"><i class="bi bi-image me-1"></i>Proof Photo</label>
+                <input type="file" id="proofPhoto" class="form-control" accept="image/*">
+              </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-4">
+              <button type="button" class="btn-reset" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn-search"><i class="bi bi-save me-1"></i>Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API = "";  // same origin — Flask serves both API and HTML
+
+    function esc(s) {
+      if (s == null) return "–";
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    // Format EXIF timestamp "2026:03:15 22:24:54" → "Mar 15, 2026, 10:24 PM"
+    function formatExifTs(ts) {
+      if (!ts || ts === '–' || ts === 'Not available') return ts || '–';
+      try {
+        const normalized = ts.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3');
+        const d = new Date(normalized);
+        if (isNaN(d.getTime())) return ts;
+        return d.toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
+      } catch { return ts; }
+    }
+    function spinner(show) { document.getElementById("spinnerOverlay").classList.toggle("show", show); }
+    function toast(msg, type = "success") {
+      Toastify({
+        text: msg, duration: 3000, gravity: "top", position: "right",
+        style: { background: type === "success" ? "linear-gradient(135deg,#22c55e,#16a34a)" : type === "error" ? "linear-gradient(135deg,#ef4444,#b91c1c)" : "linear-gradient(135deg,#f59e0b,#d97706)", borderRadius: "12px" }
+      }).showToast();
+    }
+    function scoreHtml(scoreStr) {
+      const n = parseInt(scoreStr) || 0;
+      if (!scoreStr || scoreStr === "000") return `<span class="score-low">N/A</span>`;
+      const cls = n >= 70 ? "score-high" : n >= 40 ? "score-mid" : "score-low";
+      return `<span class="${cls}">${n}/100</span>`;
+    }
+    function statusBadge(issue) {
+      if (issue.proof_photo_url && issue.proof_photo_url !== "To be done" && issue.proof_photo_url !== "–")
+        return `<span class="badge-completed"><i class="bi bi-check-all me-1"></i>Completed</span>`;
+      if (issue.acknowledged)
+        return `<span class="badge-acknowledged"><i class="bi bi-check-circle me-1"></i>Acknowledged</span>`;
+      return `<span class="badge-pending"><i class="bi bi-hourglass me-1"></i>Pending</span>`;
+    }
+
+    // Store issues for modal reference
+    let issuesCache = {};
+
+    function resetFilters() {
+      document.getElementById("filterDept").value = "";
+      document.getElementById("searchConstituency").value = "";
+      fetchIssues();
+    }
+
+    async function fetchIssues(reset = false) {
+      const constituency = reset ? "" : document.getElementById("searchConstituency").value.trim();
+      const dept = reset ? "" : document.getElementById("filterDept").value.trim();
+      const params = new URLSearchParams();
+      if (dept) params.set("category", dept);
+      if (constituency) params.set("constituency", constituency);
+      const qs = params.toString();
+      const url = `${API}/officer/issues${qs ? "?" + qs : ""}`;
+      try {
+        spinner(true);
+        const res = await fetch(url, { credentials: "include" });
+        const data = await res.json();
+        const tbody = document.querySelector("#issuesTable tbody");
+        tbody.innerHTML = "";
+        if (!data || !data.length) {
+          tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted py-4">No issues found</td></tr>`;
+          return;
+        }
+        issuesCache = {};
+        data.forEach(issue => {
+          issuesCache[issue.id] = issue;
+          const locDisplay = issue.exif_location || issue.location || "–";
+          const ts = issue.image_timestamp ? formatExifTs(issue.image_timestamp) : "–";
+          const imgThumb = issue.image_url
+            ? `<img src="${esc(issue.image_url)}" alt="" style="max-height:34px;max-width:50px;border-radius:6px;border:1.5px solid #d1d9f0;cursor:pointer;vertical-align:middle" onclick="window.open('${esc(issue.image_url)}','_blank')" title="View photo">`
+            : '<span style="color:#94a3b8;font-size:.75rem">No photo</span>';
+          tbody.insertAdjacentHTML("beforeend", `
+          <tr>
+            <td data-label="Title" style="font-weight:600;max-width:180px">${esc(issue.title)}</td>
+            <td data-label="Category"><span class="cat-badge">${esc(issue.category)}</span></td>
+            <td data-label="Constituency">${esc(issue.constituency)}</td>
+            <td data-label="Location" style="font-size:.8rem;max-width:150px;word-break:break-word">${esc(locDisplay)}</td>
+            <td data-label="Image Taken" style="font-size:.8rem">${esc(ts)}</td>
+            <td data-label="Photo">${imgThumb}</td>
+            <td data-label="Score">${scoreHtml(issue.civic_score)}</td>
+            <td data-label="Upvotes" style="font-weight:600;color:var(--accent-dark)">${esc(issue.upvotes)}</td>
+            <td data-label="Status">${statusBadge(issue)}</td>
+            <td data-label="Action"><button class="btn-edit" onclick="openEdit('${esc(issue.id)}')"><i class="bi bi-pencil me-1"></i>Edit</button></td>
+          </tr>`);
+        });
+      } catch (e) { toast("Error fetching issues", "error"); }
+      finally { spinner(false); }
+    }
+
+    function openEdit(id) {
+      document.getElementById("editIssueId").value = id;
+      // Pre-populate with cached data
+      const issue = issuesCache[id] || {};
+      document.getElementById("acknowledged").checked = !!issue.acknowledged;
+      document.getElementById("assignedTo").value = (issue.assigned_to && issue.assigned_to !== "To be done") ? issue.assigned_to : "";
+      document.getElementById("maxDeadline").value = (issue.max_deadline && issue.max_deadline !== "To be done") ? issue.max_deadline : "";
+
+      // Show validation context
+      const scoreN = parseInt(issue.civic_score || "") || 0;
+      const sCls = scoreN >= 70 ? "score-high" : scoreN >= 40 ? "score-mid" : "score-low";
+      document.getElementById("issueCaptionDisplay").textContent = issue.florence_caption || "N/A";
+      document.getElementById("issueScoreDisplay").innerHTML = issue.civic_score
+        ? `<span class="${sCls}">${scoreN}/100</span>` : `<span class="score-low">N/A</span>`;
+      document.getElementById("issueExifLocation").textContent = issue.exif_location || "Not available";
+      document.getElementById("issueExifTs").textContent = formatExifTs(issue.image_timestamp) || "Not available";
+
+      // Show issue image if available
+      let imgEl = document.getElementById("issueImageDisplay");
+      if (!imgEl) {
+        imgEl = document.createElement('div');
+        imgEl.id = "issueImageDisplay";
+        imgEl.className = "mt-2";
+        document.getElementById("issueInfoPanel").appendChild(imgEl);
+      }
+      if (issue.image_url) {
+        imgEl.innerHTML = `<strong style="font-size:.85rem;color:#374151"><i class="bi bi-image me-1 text-primary"></i>Issue Photo:</strong><br><a href="${esc(issue.image_url)}" target="_blank"><img src="${esc(issue.image_url)}" alt="issue" style="max-height:140px;max-width:100%;border-radius:10px;border:2px solid #d1d9f0;margin-top:6px"></a>`;
+      } else {
+        imgEl.innerHTML = '';
+      }
+
+      new bootstrap.Modal(document.getElementById("editModal")).show();
+    }
+
+    document.getElementById("editForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const id = document.getElementById("editIssueId").value;
+      const fd = new FormData();
+      fd.append("acknowledged", document.getElementById("acknowledged").checked ? 1 : 0);
+      fd.append("assigned_to", document.getElementById("assignedTo").value);
+      fd.append("max_deadline", document.getElementById("maxDeadline").value);
+      const proofFile = document.getElementById("proofPhoto").files[0];
+      if (proofFile) fd.append("proof_photo", proofFile);
+
+      try {
+        spinner(true);
+        const res = await fetch(`${API}/officer/update_issue/${id}`, { method: "POST", body: fd, credentials: "include" });
+        const body = await res.json();
+        if (res.ok) {
+          toast("Issue updated successfully!");
+          bootstrap.Modal.getInstance(document.getElementById("editModal")).hide();
+          fetchIssues();
+        } else { toast(body.message || "Update failed", "error"); }
+      } catch (err) { toast("Network error", "error"); }
+      finally { spinner(false); }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      try {
+        await fetch(`${API}/logout`, { method: "POST", credentials: "include" });
+        window.location.href = "/login";
+      } catch { window.location.href = "/login"; }
+    });
+
+    // Initial load + auto-refresh
+    fetchIssues();
+    setInterval(() => fetchIssues(), 30000);
+  </script>
+</body>
+
+</html>

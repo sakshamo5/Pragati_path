@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>प्रगति-Path | Department Analytics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --nav-bg: linear-gradient(135deg, #0f2460 0%, #162d70 60%, #1a3a8f 100%);
+      --accent: #3b82f6;
+      --accent-dark: #1e3c72;
+      --glass: rgba(255,255,255,.78);
+      --glass-border: rgba(255,255,255,.5);
+      --shadow: 0 8px 32px rgba(31,38,135,.12);
+      --card-radius: 18px;
+      --bg: linear-gradient(140deg, #e8f0fe 0%, #f0f4ff 50%, #e2e8f0 100%);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ── */
+    .navbar {
+      background: var(--nav-bg);
+      padding: .75rem 1.5rem;
+      box-shadow: 0 4px 24px rgba(15,36,96,.28);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .navbar-brand {
+      font-family: 'Noto Sans Devanagari','Inter',sans-serif;
+      font-weight: 700; font-size: 1.45rem;
+      background: linear-gradient(90deg,#fff 20%,#a5c4ff 50%,#fff 80%);
+      background-size: 200% auto;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 3s linear infinite;
+    }
+    @keyframes shine { to { background-position: 200% center; } }
+    .nav-back-btn {
+      border-radius: 50px; padding: 5px 18px; font-weight: 500;
+      border: 1.5px solid rgba(255,255,255,.4); color: #fff;
+      background: rgba(255,255,255,.08); text-decoration: none;
+      font-size: .85rem; transition: all .25s;
+    }
+    .nav-back-btn:hover { background: #fff; color: var(--accent-dark); }
+
+    /* ── Glass Card ── */
+    .g-card {
+      background: var(--glass); border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius); box-shadow: var(--shadow);
+      backdrop-filter: blur(14px); padding: 24px; margin-bottom: 24px;
+    }
+
+    /* ── Stat Cards ── */
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 18px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--glass); border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius); box-shadow: var(--shadow);
+      backdrop-filter: blur(14px); padding: 22px 18px; text-align: center;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(31,38,135,.18); }
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: 14px; display: flex;
+      align-items: center; justify-content: center; font-size: 1.35rem;
+      margin: 0 auto 12px;
+    }
+    .icon-blue   { background: rgba(59,130,246,.12); color: #3b82f6; }
+    .icon-green  { background: rgba(34,197,94,.12);  color: #16a34a; }
+    .icon-amber  { background: rgba(245,158,11,.12); color: #d97706; }
+    .icon-red    { background: rgba(239,68,68,.12);  color: #b91c1c; }
+    .stat-number {
+      font-size: 2.2rem; font-weight: 700; margin-bottom: 4px;
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat-label { font-size: .78rem; color: #64748b; text-transform: uppercase; font-weight: 600; letter-spacing: .8px; }
+    .stat-sub   { font-size: .82rem; color: #94a3b8; margin-top: 4px; }
+
+    /* ── Section title ── */
+    .section-title {
+      font-size: 1rem; font-weight: 700; color: var(--accent-dark);
+      display: flex; align-items: center; gap: 8px; margin-bottom: 18px;
+    }
+    .section-title i { color: var(--accent); font-size: 1.1rem; }
+
+    /* ── Chart wrapper ── */
+    .chart-wrap { position: relative; height: 320px; }
+
+    /* ── AI Insight ── */
+    .ai-insight {
+      background: linear-gradient(135deg, #0f2460 0%, #1e3c72 60%, #2a4faa 100%);
+      color: #fff; border-radius: var(--card-radius); padding: 22px 24px;
+      margin-bottom: 24px; box-shadow: 0 8px 32px rgba(15,36,96,.25);
+    }
+    .ai-insight h5 { font-weight: 700; margin-bottom: 10px; font-size: .95rem; }
+    .ai-insight p  { font-size: .92rem; line-height: 1.65; opacity: .92; margin: 0; }
+
+    /* ── Urgent table ── */
+    .urgent-table thead { background: linear-gradient(90deg,#0f2460,#1e3c72); color:#fff; }
+    .urgent-table thead th { padding: 11px 14px; font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+    .urgent-table td { padding: 10px 14px; font-size: .86rem; border-bottom: 1px solid #f0f4ff; vertical-align: middle; }
+    .urgent-table tr:hover { background: rgba(59,130,246,.045); }
+    .badge-pending  { background:#fee2e2; color:#b91c1c; border-radius:50px; padding:2px 10px; font-size:.74rem; font-weight:700; }
+    .badge-ack      { background:#dcfce7; color:#16a34a; border-radius:50px; padding:2px 10px; font-size:.74rem; font-weight:700; }
+    .cat-pill       { background:#e0e7ff; color:#3730a3; border-radius:50px; padding:2px 10px; font-size:.74rem; font-weight:600; }
+
+    /* ── Refresh btn ── */
+    .btn-refresh {
+      background: linear-gradient(135deg,#1e3c72,#3b82f6); color:#fff;
+      border:none; border-radius:50px; padding: 8px 20px; font-weight:600;
+      font-size:.85rem; transition: all .3s; cursor: pointer;
+    }
+    .btn-refresh:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(59,130,246,.3); }
+    .btn-refresh:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+
+    /* ── Spinner ── */
+    #spinnerOverlay {
+      display:none; position:fixed; inset:0; z-index:9999;
+      background:rgba(15,36,96,.4); backdrop-filter:blur(3px);
+      align-items:center; justify-content:center;
+    }
+    #spinnerOverlay.show { display:flex; }
+    .spinner-ring {
+      width:52px; height:52px; border:5px solid rgba(255,255,255,.3);
+      border-top-color:#fff; border-radius:50%; animation:spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* ── Refresh pill ── */
+    .refresh-pill {
+      background:rgba(34,197,94,.1); border:1px solid rgba(34,197,94,.3);
+      color:#16a34a; border-radius:50px; padding:4px 14px; font-size:.78rem;
+      font-weight:600; display:flex; align-items:center; gap:6px;
+    }
+    .refresh-dot { width:7px;height:7px;background:#22c55e;border-radius:50%;animation:blink 1.4s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    /* ── Responsive ── */
+    @media (max-width: 991px) {
+      .navbar-brand { font-size: 1.1rem; }
+      .chart-wrap { height: 260px; }
+    }
+    @media (max-width: 768px) {
+      .g-card { padding: 16px 12px; }
+      .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .stat-number { font-size: 1.7rem; }
+      .chart-wrap { height: 200px; }
+      /* Page header: stack title & buttons */
+      .d-flex.justify-content-between.flex-wrap { flex-direction: column; align-items: flex-start !important; gap: 10px; }
+      /* Urgent table */
+      .urgent-table thead th, .urgent-table td { font-size: .74rem; padding: 8px 8px; }
+    }
+    @media (max-width: 480px) {
+      .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stat-card { padding: 16px 10px; }
+      .stat-icon { width: 40px; height: 40px; font-size: 1.1rem; }
+      .ai-insight { padding: 16px 14px; }
+      /* Turn urgent table into card-style rows on very small screens */
+      .urgent-table thead { display: none; }
+      .urgent-table tr { display: block; border-bottom: 2px solid #e0e7ff; padding: 8px 0; }
+      .urgent-table td { display: flex; justify-content: space-between; align-items: center; border-bottom: none; padding: 4px 10px; }
+      .urgent-table td::before {
+        content: attr(data-label);
+        font-weight: 600; font-size: .7rem; color: #64748b;
+        text-transform: uppercase; letter-spacing: .3px; flex-shrink: 0; margin-right: 8px;
+      }
+    }</style>
+</head>
+<body>
+
+<div id="spinnerOverlay"><div class="spinner-ring"></div></div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#"><i class="bi bi-bank2 me-2" style="color:rgba(255,255,255,.85);-webkit-text-fill-color:initial"></i>प्रगति-Path</a>
+    <div class="d-flex align-items-center gap-3">
+      <span style="color:rgba(255,255,255,.7);font-size:.85rem"><i class="bi bi-graph-up-arrow me-1"></i>Analytics Portal</span>
+      <a href="/officer-dashboard" class="nav-back-btn"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4 pb-5">
+
+  <!-- Page header -->
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h4 style="font-weight:700;color:var(--accent-dark);margin:0"><i class="bi bi-bar-chart-line-fill me-2" style="color:var(--accent)"></i>Department Performance Dashboard</h4>
+      <p style="color:#64748b;font-size:.85rem;margin:4px 0 0">Comprehensive insights into civic issue management and departmental efficiency</p>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <div class="refresh-pill"><div class="refresh-dot"></div>Live Data</div>
+      <button class="btn-refresh" id="refreshBtn"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+    </div>
+  </div>
+
+  <!-- Overview Stats -->
+  <div class="stat-grid" id="statsGrid">
+    <div class="stat-card">
+      <div class="stat-icon icon-blue"><i class="bi bi-clipboard2-data"></i></div>
+      <div class="stat-number" id="totalIssues">–</div>
+      <div class="stat-label">Total Issues</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-green"><i class="bi bi-check2-circle"></i></div>
+      <div class="stat-number" id="acknowledgmentRate">–</div>
+      <div class="stat-label">Acknowledgment Rate</div>
+      <div class="stat-sub" id="acknowledgedCount">– acknowledged</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-amber"><i class="bi bi-patch-check"></i></div>
+      <div class="stat-number" id="completionRate">–</div>
+      <div class="stat-label">Completion Rate</div>
+      <div class="stat-sub" id="completedCount">– completed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-red"><i class="bi bi-hourglass-split"></i></div>
+      <div class="stat-number" id="pendingIssues">–</div>
+      <div class="stat-label">Pending Issues</div>
+      <div class="stat-sub">Require attention</div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row g-4 mb-0">
+    <div class="col-md-6">
+      <div class="g-card">
+        <div class="section-title"><i class="bi bi-pie-chart-fill"></i>Category Performance</div>
+        <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="g-card">
+        <div class="section-title"><i class="bi bi-bar-chart-fill"></i>Constituency Performance</div>
+        <div class="chart-wrap"><canvas id="constituencyChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Time Series -->
+  <div class="g-card">
+    <div class="section-title"><i class="bi bi-graph-up"></i>Issues Trend – Last 30 Days</div>
+    <div class="chart-wrap" style="height:260px"><canvas id="timeSeriesChart"></canvas></div>
+  </div>
+
+  <!-- AI Insight -->
+  <div class="ai-insight">
+    <h5><i class="bi bi-robot me-2"></i>AI-Powered Insight</h5>
+    <p id="aiInsight">Generating AI insights…</p>
+  </div>
+
+  <!-- Urgent Issues -->
+  <div class="g-card">
+    <div class="section-title"><i class="bi bi-exclamation-triangle-fill" style="color:#ef4444"></i>Urgent Issues</div>
+    <div class="table-responsive">
+      <table class="table table-borderless mb-0 urgent-table">
+        <thead><tr>
+          <th>Title</th><th>Category</th><th>Constituency</th>
+          <th>Upvotes</th><th>Days Pending</th><th>Status</th>
+        </tr></thead>
+        <tbody id="urgentTableBody">
+          <tr><td colspan="6" class="text-center text-muted py-4">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  let charts = {};
+
+  function spinner(show) { document.getElementById('spinnerOverlay').classList.toggle('show', show); }
+  function toast(msg, type='success') {
+    Toastify({
+      text: msg, duration: 3000, gravity:'top', position:'right',
+      style:{ background: type==='success' ? 'linear-gradient(135deg,#22c55e,#16a34a)' : 'linear-gradient(135deg,#ef4444,#b91c1c)', borderRadius:'12px' }
+    }).showToast();
+  }
+  function esc(s) {
+    if(s==null) return '–';
+    return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadDashboard();
+    document.getElementById('refreshBtn').addEventListener('click', loadDashboard);
+  });
+
+  async function loadDashboard() {
+    const btn = document.getElementById('refreshBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i>Loading…';
+    spinner(true);
+    try {
+      const res = await fetch('/api/departmentanalytics', { credentials: 'include' });
+      if (res.status === 401 || res.status === 403) {
+        window.location.href = '/login';
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Failed to load data');
+      updateStats(data.overview);
+      updateCategoryChart(data.category_performance);
+      updateConstituencyChart(data.constituency_performance);
+      updateTimeSeriesChart(data.time_series);
+      updateUrgentTable(data.urgent_issues);
+      document.getElementById('aiInsight').textContent = data.ai_insight || 'No insight available.';
+      toast('Dashboard refreshed');
+    } catch(err) {
+      toast('Failed to load dashboard: ' + err.message, 'error');
+      console.error(err);
+    } finally {
+      spinner(false);
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i>Refresh';
+    }
+  }
+
+  function updateStats(o) {
+    if (!o) return;
+    document.getElementById('totalIssues').textContent       = o.total_issues ?? '–';
+    document.getElementById('acknowledgmentRate').textContent = (o.acknowledgment_rate ?? '–') + '%';
+    document.getElementById('acknowledgedCount').textContent  = (o.acknowledged_issues ?? 0) + ' acknowledged';
+    document.getElementById('completionRate').textContent     = (o.completion_rate ?? '–') + '%';
+    document.getElementById('completedCount').textContent     = (o.completed_issues ?? 0) + ' completed';
+    document.getElementById('pendingIssues').textContent      = o.pending_issues ?? '–';
+  }
+
+  const PALETTE = ['#3b82f6','#8b5cf6','#06b6d4','#22c55e','#f59e0b','#ef4444','#ec4899'];
+
+  function updateCategoryChart(data) {
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    if (charts.category) charts.category.destroy();
+    charts.category = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: data.map(d => d.category),
+        datasets: [{ data: data.map(d => d.total_issues), backgroundColor: PALETTE, borderWidth: 0 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position:'bottom', labels: { padding:16, font:{ size:12, weight:'600' }, color:'#374151' } } }
+      }
+    });
+  }
+
+  function updateConstituencyChart(data) {
+    const ctx = document.getElementById('constituencyChart').getContext('2d');
+    if (charts.constituency) charts.constituency.destroy();
+    charts.constituency = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.map(d => d.constituency),
+        datasets: [
+          { label:'Total Issues',  data: data.map(d=>d.total_issues), backgroundColor:'rgba(59,130,246,.75)', borderRadius:8 },
+          { label:'Completed',     data: data.map(d=>d.completed),    backgroundColor:'rgba(34,197,94,.75)',  borderRadius:8 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { y:{ beginAtZero:true, grid:{ color:'rgba(0,0,0,.04)' } }, x:{ ticks:{ maxRotation:45 }, grid:{ display:false } } },
+        plugins: { legend:{ position:'top', labels:{ font:{ size:12, weight:'600' }, color:'#374151' } } }
+      }
+    });
+  }
+
+  function updateTimeSeriesChart(data) {
+    const ctx = document.getElementById('timeSeriesChart').getContext('2d');
+    if (charts.timeSeries) charts.timeSeries.destroy();
+    charts.timeSeries = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.map(d => new Date(d.date).toLocaleDateString()),
+        datasets: [
+          { label:'Issues Reported',  data: data.map(d=>d.issues_reported),  borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,.08)', fill:true, tension:.4, pointRadius:3 },
+          { label:'Issues Completed', data: data.map(d=>d.issues_completed), borderColor:'#22c55e', backgroundColor:'rgba(34,197,94,.08)',  fill:true, tension:.4, pointRadius:3 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { y:{ beginAtZero:true, grid:{ color:'rgba(0,0,0,.04)' } }, x:{ grid:{ display:false } } },
+        plugins: { legend:{ position:'top', labels:{ font:{ size:12, weight:'600' }, color:'#374151' } } }
+      }
+    });
+  }
+
+  function updateUrgentTable(data) {
+    const tbody = document.getElementById('urgentTableBody');
+    if (!data || !data.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No urgent issues — great work!</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map(issue => `
+      <tr>
+        <td data-label="Title" style="font-weight:600;max-width:180px">${esc(issue.title)}</td>
+        <td data-label="Category"><span class="cat-pill">${esc(issue.category)}</span></td>
+        <td data-label="Constituency">${esc(issue.constituency)}</td>
+        <td data-label="Upvotes" style="font-weight:700;color:var(--accent-dark)">${issue.upvotes}</td>
+        <td data-label="Pending">${issue.days_pending}d</td>
+        <td data-label="Status">${issue.status === 'Acknowledged'
+              ? '<span class="badge-ack"><i class="bi bi-check-circle me-1"></i>Acknowledged</span>'
+              : '<span class="badge-pending"><i class="bi bi-hourglass me-1"></i>Pending</span>'}</td>
+      </tr>`).join('');
+  }
+</script>
+</body>
+</html>

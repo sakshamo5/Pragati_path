@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>प्रगति-Path | Civilian Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  <style>
+    :root {
+      --nav-bg: linear-gradient(135deg, #0f2460 0%, #162d70 60%, #1a3a8f 100%);
+      --accent: #4f8ef7;
+      --accent-dark: #1e3c72;
+      --glass: rgba(255,255,255,0.72);
+      --glass-border: rgba(255,255,255,0.45);
+      --shadow: 0 8px 32px rgba(31,38,135,0.13);
+      --card-radius: 18px;
+      --green: #22c55e;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --bg: linear-gradient(140deg, #e8f0fe 0%, #f0f4ff 50%, #e2e8f0 100%);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Navbar ── */
+    .navbar {
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      padding: 0.75rem 1.5rem;
+      box-shadow: 0 4px 24px rgba(15,36,96,0.28);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .navbar-brand {
+      font-family: 'Noto Sans Devanagari','Inter',sans-serif;
+      font-weight: 700; font-size: 1.55rem;
+      background: linear-gradient(90deg,#fff 20%,#a5c4ff 50%,#fff 80%);
+      background-size: 200% auto;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: shine 3s linear infinite; letter-spacing: 1px;
+    }
+    @keyframes shine { to { background-position: 200% center; } }
+    .navbar-user {
+      color: rgba(255,255,255,.85); font-size:.88rem;
+      background: rgba(255,255,255,.12); border-radius: 50px;
+      padding: 5px 14px; display: flex; align-items: center; gap: 6px;
+    }
+    .navbar-user i { color: #a5c4ff; }
+    #logoutBtn {
+      border-radius: 50px; padding: 5px 18px; font-weight: 500;
+      border: 1.5px solid rgba(255,255,255,.5); color: #fff;
+      background: rgba(255,255,255,.08); transition: all .25s;
+    }
+    #logoutBtn:hover { background: #fff; color: var(--accent-dark); }
+
+    /* ── Nav tabs ── */
+    .nav-tabs-custom {
+      display: flex; justify-content: center; gap: 10px;
+      padding: 18px 0 0;
+    }
+    .tab-btn {
+      border: none; background: rgba(255,255,255,.65);
+      border-radius: 50px; padding: 10px 26px;
+      font-size: .9rem; font-weight: 600; color: var(--accent-dark);
+      cursor: pointer; transition: all .3s; box-shadow: 0 2px 8px rgba(0,0,0,.07);
+      backdrop-filter: blur(8px);
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--accent-dark); color: #fff;
+      box-shadow: 0 6px 20px rgba(30,60,114,.22);
+      transform: translateY(-2px);
+    }
+
+    /* ── Sections ── */
+    .section { display: none; padding: 24px 0 40px; }
+    .section.active { display: block; animation: fadeUp .45s ease; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── Glass Cards ── */
+    .g-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      padding: 28px 28px 24px;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .g-card:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(31,38,135,.16); }
+
+    /* ── Section Headings ── */
+    .section-title {
+      font-size: 1.3rem; font-weight: 700; color: var(--accent-dark);
+      margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+    }
+    .section-title i { font-size: 1.4rem; color: var(--accent); }
+    .section-title::after {
+      content:''; flex:1; height:2px;
+      background: linear-gradient(90deg,var(--accent) 0%,transparent 100%);
+      border-radius: 2px;
+    }
+
+    /* ── Form ── */
+    .form-label { font-weight: 600; color: #374151; font-size: .85rem; margin-bottom: 6px; }
+    .form-control, .form-select {
+      border-radius: 12px; border: 1.5px solid #d1d9f0;
+      padding: 10px 14px; font-size: .93rem; transition: all .25s;
+      background: rgba(255,255,255,.85);
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,142,247,.15);
+    }
+    .input-icon-wrap { position: relative; }
+    .input-icon-wrap .bi { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:1rem; }
+    .input-icon-wrap .form-control,
+    .input-icon-wrap .form-select { padding-left: 36px; }
+    .textarea-icon-wrap .bi { top: 14px; transform: none; }
+    .textarea-icon-wrap textarea { padding-left: 36px; }
+
+    /* Auto-fill indicator */
+    .auto-filled { border-color: #22c55e !important; background: rgba(34,197,94,.06) !important; }
+
+    /* ── Buttons ── */
+    .btn-submit {
+      background: linear-gradient(135deg,#1e3c72,#4f8ef7);
+      color: #fff; border: none; border-radius: 50px;
+      padding: 12px 36px; font-weight: 600; font-size: 1rem;
+      width: 100%; transition: all .3s; letter-spacing:.3px;
+    }
+    .btn-submit:hover:not(:disabled) { transform:translateY(-2px); box-shadow: 0 8px 24px rgba(79,142,247,.35); }
+    .btn-submit:disabled { opacity: .65; cursor: not-allowed; }
+
+    /* ── Image Check Progress ── */
+    #imageCheckProgress {
+      display: none; margin-top: 10px; padding: 10px 14px;
+      border-radius: 12px; background: rgba(79,142,247,.08);
+      border: 1.5px solid rgba(79,142,247,.25);
+      font-size: .84rem; color: #1e3c72; font-weight: 500;
+    }
+    #imageCheckProgress i { animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── EXIF Preview Card ── */
+    #exifPreview {
+      display: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg,rgba(34,197,94,.08),rgba(79,142,247,.07));
+      border: 1.5px solid rgba(34,197,94,.3);
+      padding: 14px 18px; margin-top: 12px; animation: fadeUp .4s;
+    }
+    #exifPreview .exif-title { font-weight: 700; color: #16a34a; font-size:.88rem; margin-bottom: 8px; }
+    #exifPreview .exif-row { display: flex; gap: 8px; align-items: flex-start; font-size:.84rem; color:#374151; margin-bottom:4px; }
+    #exifPreview .exif-row i { color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+
+    /* ── Validation Result Card ── */
+    #validationResult {
+      display: none;
+      border-radius: 14px; padding: 16px 18px; margin-top: 14px;
+      animation: fadeUp .4s;
+    }
+    #validationResult.valid { background: rgba(34,197,94,.1); border: 1.5px solid rgba(34,197,94,.35); }
+    #validationResult.invalid { background: rgba(239,68,68,.08); border: 1.5px solid rgba(239,68,68,.3); }
+
+    /* ── Score Badge ── */
+    .score-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      border-radius: 50px; padding: 4px 14px; font-weight: 700; font-size: .85rem;
+    }
+    .score-high { background:#dcfce7; color:#16a34a; }
+    .score-mid { background:#fef3c7; color:#b45309; }
+    .score-low { background:#fee2e2; color:#b91c1c; }
+
+    /* ── Location field (shown conditionally) ── */
+    #locationSection { display: none; animation: fadeUp .35s; }
+    #locationSection.visible { display: block; }
+
+    /* ── Table ── */
+    .modern-table { border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+    .modern-table thead { background: linear-gradient(90deg,#0f2460,#1e3c72); color:#fff; }
+    .modern-table thead th { padding: 13px 16px; font-size:.82rem; font-weight:600; letter-spacing:.5px; text-transform:uppercase; }
+    .modern-table tbody tr { transition: background .2s; cursor:default; }
+    .modern-table tbody tr:hover { background: rgba(79,142,247,.06); }
+    .modern-table td { padding: 12px 16px; font-size:.88rem; border-bottom: 1px solid #f1f5ff; vertical-align: middle; }
+    .upvote-btn {
+      border-radius: 50px; border: 1.5px solid var(--accent); color: var(--accent);
+      background: transparent; padding: 2px 12px; font-size:.78rem; transition:all .2s;
+    }
+    .upvote-btn:hover:not(:disabled) { background: var(--accent); color:#fff; }
+    .upvote-btn:disabled { opacity: .45; cursor: not-allowed; border-color: #94a3b8; color:#94a3b8; }
+    .upvote-btn.upvoted { background: rgba(79,142,247,.12); color: var(--accent); border-color: var(--accent); }
+
+    /* ── Tracker ── */
+    .ack-badge-yes { background:#dcfce7; color:#16a34a; border-radius:50px; padding:3px 12px; font-size:.78rem; font-weight:600; }
+    .ack-badge-no  { background:#fee2e2; color:#b91c1c; border-radius:50px; padding:3px 12px; font-size:.78rem; font-weight:600; }
+
+    /* ── Modal ── */
+    .modal-content { border-radius: 20px; border: none; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+    .modal-header { background: linear-gradient(135deg,#0f2460,#1e3c72); color:#fff; border-radius: 20px 20px 0 0; padding: 18px 24px; }
+    .modal-header .btn-close-white { filter: invert(1); }
+    .modal-body { padding: 24px; }
+    .detail-row { display:flex; gap:10px; margin-bottom: 12px; font-size:.9rem; }
+    .detail-label { font-weight:700; color:#374151; min-width:130px; flex-shrink:0; }
+    .detail-value { color:#4b5563; }
+
+    /* ── Chart ── */
+    .chart-wrap { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--card-radius); padding: 22px; box-shadow: var(--shadow); backdrop-filter: blur(14px); }
+
+    /* ── Spinner Overlay ── */
+    #spinnerOverlay {
+      display: none; position: fixed; inset: 0; z-index: 9999;
+      background: rgba(15,36,96,.45); backdrop-filter: blur(3px);
+      align-items: center; justify-content: center;
+    }
+    #spinnerOverlay.show { display: flex; }
+    .spinner-ring { width:56px; height:56px; border:5px solid rgba(255,255,255,.3); border-top-color:#fff; border-radius:50%; animation: spin .8s linear infinite; }
+
+    /* ── Image preview ── */
+    #imgThumb { max-height: 80px; border-radius: 10px; margin-top: 8px; display:none; border:2px solid var(--accent); }
+
+    /* ── Responsive ── */
+    @media (max-width: 991px) {
+      .navbar-brand { font-size: 1.25rem; }
+    }
+    @media (max-width: 768px) {
+      .g-card { padding: 18px 14px; }
+      .section-title { font-size: 1.1rem; }
+      .modern-table thead th, .modern-table td { font-size: .78rem; padding: 9px 10px; }
+      /* Tab buttons: allow wrapping */
+      .nav-tabs-custom { flex-wrap: wrap; gap: 8px; padding: 14px 0 0; }
+      .tab-btn { padding: 8px 18px; font-size: .82rem; }
+      /* Tracker/issues table shrink columns */
+      .modern-table thead th:nth-child(4),
+      .modern-table td:nth-child(4),
+      .modern-table thead th:nth-child(5),
+      .modern-table td:nth-child(5) { display: none; }
+    }
+    @media (max-width: 480px) {
+      /* Navbar: hide username pill, keep logout button */
+      .navbar-user { display: none !important; }
+      #logoutBtn { padding: 4px 12px; font-size: .8rem; }
+      /* Report form: single column only */
+      .row.g-3 > .col-md-6 { flex: 0 0 100%; max-width: 100%; }
+      /* Card layout for issues table */
+      .modern-table thead { display: none; }
+      .modern-table tr { display: block; border-bottom: 2px solid #e0e7ff; padding: 10px 0; }
+      .modern-table td {
+        display: flex; justify-content: space-between;
+        align-items: center; border-bottom: none; padding: 5px 12px;
+        font-size: .8rem;
+      }
+      .modern-table td::before {
+        content: attr(data-label);
+        font-weight: 600; font-size: .7rem; color: #64748b;
+        text-transform: uppercase; letter-spacing: .3px; flex-shrink: 0; margin-right: 8px;
+      }
+      /* Chatbot: anchor to bottom center instead of bottom-right to avoid overflow */
+      #chatWidget { right: 12px; bottom: 12px; }
+      #chatPanel { width: calc(100vw - 24px); max-height: 460px; }
+    }
+
+    /* ── Chatbot Widget ── */
+    #chatWidget {
+      position: fixed; bottom: 28px; right: 28px;
+      z-index: 9999; display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
+    }
+    #chatToggleBtn {
+      width: 58px; height: 58px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg,#1e3c72,#4f8ef7);
+      box-shadow: 0 6px 24px rgba(79,142,247,.45);
+      color: #fff; font-size: 1.55rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .3s; position: relative;
+    }
+    #chatToggleBtn:hover { transform: scale(1.1); box-shadow: 0 10px 32px rgba(79,142,247,.55); }
+    #chatToggleBtn .chat-badge {
+      position: absolute; top: -4px; right: -4px;
+      background: #ef4444; color: #fff; border-radius: 50%;
+      width: 18px; height: 18px; font-size: .65rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      animation: pulse-dot 1.5s infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { transform: scale(1); } 50% { transform: scale(1.2); }
+    }
+    #chatPanel {
+      width: 360px; max-width: 96vw;
+      background: rgba(255,255,255,.96);
+      border: 1px solid rgba(255,255,255,.6);
+      border-radius: 24px; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(15,36,96,.25);
+      backdrop-filter: blur(16px);
+      display: none; flex-direction: column;
+      animation: chatSlideIn .35s cubic-bezier(.4,0,.2,1);
+      max-height: 520px;
+    }
+    #chatPanel.open { display: flex; }
+    @keyframes chatSlideIn {
+      from { opacity:0; transform: translateY(24px) scale(.95); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+    .chat-header {
+      background: linear-gradient(135deg,#0f2460,#1e3c72);
+      padding: 14px 18px; display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    }
+    .chat-header .bot-avatar {
+      width: 36px; height: 36px; background: linear-gradient(135deg,#4f8ef7,#a5c4ff);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .chat-header-info { flex: 1; }
+    .chat-header-info h6 { color: #fff; font-weight: 700; font-size: .92rem; margin: 0; }
+    .chat-header-info span { color: rgba(255,255,255,.6); font-size: .72rem; }
+    #chatCloseBtn {
+      background: rgba(255,255,255,.12); border: none; color: #fff;
+      border-radius: 50%; width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: .85rem; transition: background .2s;
+    }
+    #chatCloseBtn:hover { background: rgba(255,255,255,.22); }
+    #chatMessages {
+      flex: 1; overflow-y: auto; padding: 16px; display: flex;
+      flex-direction: column; gap: 10px;
+      background: linear-gradient(160deg,#f0f4ff 0%,#e8f0fe 100%);
+      min-height: 0;
+    }
+    #chatMessages::-webkit-scrollbar { width: 4px; }
+    #chatMessages::-webkit-scrollbar-thumb { background: rgba(79,142,247,.3); border-radius: 4px; }
+    .chat-msg {
+      max-width: 82%; padding: 10px 14px; border-radius: 18px;
+      font-size: .84rem; line-height: 1.5; word-break: break-word;
+      animation: msgIn .25s ease;
+    }
+    @keyframes msgIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+    .chat-msg.user {
+      background: linear-gradient(135deg,#1e3c72,#4f8ef7);
+      color: #fff; align-self: flex-end; border-bottom-right-radius: 4px;
+    }
+    .chat-msg.bot {
+      background: rgba(255,255,255,.92); color: #1e293b;
+      border: 1px solid rgba(79,142,247,.18);
+      align-self: flex-start; border-bottom-left-radius: 4px;
+      box-shadow: 0 2px 8px rgba(31,38,135,.07);
+    }
+    .chat-msg.bot.typing { color: #94a3b8; font-style: italic; }
+    .chat-input-row {
+      display: flex; padding: 12px 14px; gap: 8px;
+      background: rgba(255,255,255,.95); border-top: 1px solid rgba(79,142,247,.12);
+      flex-shrink: 0;
+    }
+    #chatInput {
+      flex: 1; border: 1.5px solid #d1d9f0; border-radius: 50px;
+      padding: 9px 16px; font-size: .84rem; outline: none;
+      background: rgba(255,255,255,.9); transition: border-color .2s;
+    }
+    #chatInput:focus { border-color: var(--accent); }
+    #chatSendBtn {
+      background: linear-gradient(135deg,#1e3c72,#4f8ef7);
+      color: #fff; border: none; border-radius: 50%;
+      width: 38px; height: 38px; flex-shrink: 0; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; transition: all .2s;
+    }
+    #chatSendBtn:hover { transform: scale(1.1); }
+    #chatSendBtn:disabled { opacity: .5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<!-- Spinner -->
+<div id="spinnerOverlay"><div class="spinner-ring"></div></div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#"><i class="bi bi-bank2 me-2" style="font-size:1.3rem;color:rgba(255,255,255,.85);-webkit-text-fill-color:initial"></i>प्रगति-Path</a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="navbar-user d-none d-md-flex" id="navUsername">
+        <i class="bi bi-person-circle"></i><span id="navUsernameText">…</span>
+      </span>
+      <button id="logoutBtn"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Tab Nav -->
+<div class="container">
+  <div class="nav-tabs-custom">
+    <button class="tab-btn active" onclick="showSection('report',this)"><i class="bi bi-megaphone me-1"></i>Report Issue</button>
+    <button class="tab-btn" onclick="showSection('issues',this)"><i class="bi bi-list-ul me-1"></i>Reported Issues</button>
+    <button class="tab-btn" onclick="showSection('track',this)"><i class="bi bi-search-heart me-1"></i>My Complaints</button>
+  </div>
+</div>
+
+<!-- ═══ REPORT SECTION ═══ -->
+<div id="report" class="section active">
+  <div class="container">
+    <div class="g-card">
+      <div class="section-title"><i class="bi bi-megaphone-fill"></i>Report a Civic Issue</div>
+      <form id="reportForm" enctype="multipart/form-data">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Issue Title</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-pencil"></i>
+              <input type="text" class="form-control" id="title" name="title" placeholder="e.g. Broken road near market" required>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Category</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-tag"></i>
+              <select class="form-select" id="category" name="category" required>
+                <option value="">Select Category</option>
+                <option>Road</option><option>Water</option><option>Electricity</option>
+                <option>Sanitation</option><option>Street Light</option><option>Drainage</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Description</label>
+            <div class="input-icon-wrap textarea-icon-wrap">
+              <i class="bi bi-chat-text"></i>
+              <textarea class="form-control" id="description" name="description" rows="3" placeholder="Describe the issue in detail…" required></textarea>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Constituency</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-geo"></i>
+              <input type="text" class="form-control" id="constituency" name="constituency" placeholder="e.g. South Delhi" required>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Upload Photo <span class="text-muted fw-normal">(auto-checks GPS & validates image)</span></label>
+            <input type="file" class="form-control" id="image_file" name="image_file" accept="image/*">
+            <img id="imgThumb" alt="preview">
+          </div>
+        </div>
+
+        <!-- Live check progress indicator -->
+        <div id="imageCheckProgress">
+          <i class="bi bi-arrow-repeat me-2"></i>Checking image… extracting GPS &amp; running AI validation
+        </div>
+
+        <!-- EXIF auto-preview (shown after image check completes) -->
+        <div id="exifPreview">
+          <div class="exif-title"><i class="bi bi-cpu me-1"></i>Image Check Results</div>
+          <div class="exif-row" id="exifTimestampRow" style="display:none"><i class="bi bi-clock"></i><span id="exifTimestampText"></span></div>
+          <div class="exif-row" id="exifLocationRow" style="display:none"><i class="bi bi-geo-alt-fill"></i><span id="exifLocationText"></span></div>
+          <div class="exif-row" id="exifCameraRow" style="display:none"><i class="bi bi-camera"></i><span id="exifCameraText"></span></div>
+          <div class="exif-row" id="exifScoreRow" style="display:none"><i class="bi bi-patch-check"></i><span id="exifScoreText"></span></div>
+          <div class="exif-row" id="exifCaptionRow" style="display:none"><i class="bi bi-chat-square-text"></i><span id="exifCaptionText" style="font-style:italic;color:#4b5563;"></span></div>
+        </div>
+
+        <!-- Location input: shown only if no GPS detected -->
+        <div id="locationSection" class="mt-3">
+          <label class="form-label">Location <span class="text-muted fw-normal">(no GPS found in photo — please enter manually)</span></label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-pin-map"></i>
+            <input type="text" class="form-control" id="location" name="location" placeholder="e.g. Near Main Market, South Delhi">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit mt-4" id="submitBtn">
+          <i class="bi bi-send-check me-2"></i>Submit Issue
+        </button>
+      </form>
+
+      <!-- Validation result shown after submit -->
+      <div id="validationResult">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+          <span id="valBadge"></span>
+          <span id="valMsg" style="font-size:.88rem;color:#374151;"></span>
+        </div>
+        <div id="captionRow" style="display:none; margin-top:10px; font-size:.85rem; color:#4b5563;">
+          <strong>AI Caption:</strong> <span id="captionText"></span>
+        </div>
+        <div id="exifResultRow" style="display:none; margin-top:8px; font-size:.85rem; color:#4b5563;">
+          <strong><i class="bi bi-geo-alt-fill text-primary me-1"></i>Extracted Location:</strong> <span id="exifResultText"></span>
+          &nbsp;&nbsp;<strong><i class="bi bi-clock text-primary me-1"></i>Image Taken:</strong> <span id="exifTimestampResult"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ISSUES SECTION ═══ -->
+<div id="issues" class="section">
+  <div class="container">
+    <div class="g-card mb-4">
+      <div class="section-title"><i class="bi bi-list-columns-reverse"></i>Reported Issues</div>
+      <div class="d-flex gap-2 mb-3">
+        <div class="input-icon-wrap flex-grow-1">
+          <i class="bi bi-search"></i>
+          <input type="text" id="searchConstituency" class="form-control" placeholder="Enter Constituency name…">
+        </div>
+        <button id="searchBtn" class="btn btn-submit" style="width:auto;padding:10px 22px">Search</button>
+      </div>
+      <div class="table-responsive modern-table">
+        <table class="table table-borderless mb-0" id="issuesTable">
+          <thead>
+            <tr>
+              <th>Title</th><th>Category</th><th>Constituency</th>
+              <th>Location / GPS</th><th>Image Taken</th><th>Date</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <h6 class="text-center fw-700 mb-3" style="color:var(--accent-dark)">Issues Analytics</h6>
+      <div class="d-flex justify-content-center gap-2 mb-3">
+        <button id="btnByConstituency" class="tab-btn">By Constituency</button>
+        <button id="btnByCategory" class="tab-btn">By Category</button>
+      </div>
+      <canvas id="issuesChart" style="max-height:300px"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TRACK SECTION ═══ -->
+<div id="track" class="section">
+  <div class="container">
+    <div class="g-card">
+      <div class="section-title"><i class="bi bi-search-heart-fill"></i>My Complaints</div>
+      <p class="text-muted mb-3" style="font-size:.88rem"><i class="bi bi-person-check me-1"></i>Showing issues reported by <strong id="trackerUsername"></strong></p>
+      <div class="table-responsive modern-table">
+        <table class="table table-borderless mb-0" id="trackerTable">
+          <thead>
+            <tr><th>Title</th><th>Category</th><th>Status</th><th>Details</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- View More Modal -->
+<div class="modal fade" id="viewMoreModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i>Issue Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHATBOT WIDGET ═══ -->
+<div id="chatWidget">
+  <div id="chatPanel">
+    <div class="chat-header">
+      <div class="bot-avatar"><i class="bi bi-robot"></i></div>
+      <div class="chat-header-info">
+        <h6>Civic Assistant</h6>
+        <span>Ask about your complaints &amp; deadlines</span>
+      </div>
+      <button id="chatCloseBtn" title="Close"><i class="bi bi-x"></i></button>
+    </div>
+    <div id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input id="chatInput" type="text" placeholder="Ask me anything about your issues…" maxlength="400" autocomplete="off">
+      <button id="chatSendBtn" title="Send"><i class="bi bi-send-fill"></i></button>
+    </div>
+  </div>
+  <button id="chatToggleBtn" title="AI Assistant">
+    <i class="bi bi-chat-dots-fill" id="chatBtnIcon"></i>
+    <span class="chat-badge" id="chatBadge" style="display:none">1</span>
+  </button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const API = "";  // same origin — Flask serves both API and HTML
+  let chart = null, chartMode = "category", currentConstituency = "", currentIssues = [];
+
+  // ── Session / Auth ────────────────────────────────────────────────────────
+  // currentUser is populated after verifying the server-side session via /me.
+  // localStorage is used only as a fast UI hint (e.g. showing the username
+  // before the /me response arrives); the authoritative source is always the
+  // Flask session cookie.
+  let currentUser = JSON.parse(localStorage.getItem("civic_user") || "null");
+
+  // Fast UI hint while /me is in flight
+  if (currentUser) {
+    document.getElementById("navUsernameText").textContent = currentUser.username;
+    document.getElementById("trackerUsername").textContent = currentUser.username;
+  }
+
+  // Verify the server-side session is still alive
+  (async () => {
+    try {
+      const res = await fetch(`${API}/me`, { credentials: "include" });
+      if (!res.ok) {
+        // Session expired or never created → force login
+        localStorage.removeItem("civic_user");
+        window.location.href = "/login";
+        return;
+      }
+      const data = await res.json();
+      const serverUser = data.user;
+
+      // Guard: civilian only
+      if (serverUser.user_type !== "civilian") {
+        localStorage.removeItem("civic_user");
+        window.location.href = "/login";
+        return;
+      }
+
+      // Keep localStorage in sync with what the server knows
+      currentUser = serverUser;
+      localStorage.setItem("civic_user", JSON.stringify(currentUser));
+      document.getElementById("navUsernameText").textContent = currentUser.username;
+      document.getElementById("trackerUsername").textContent = currentUser.username;
+
+    } catch (err) {
+      // Network error — fall back to localStorage-based check
+      if (!currentUser || currentUser.user_type !== "civilian") {
+        window.location.href = "/login";
+      }
+    }
+  })();
+
+  // ── Helpers ──────────────────────────────────────────────────────────────
+  function esc(s) {
+    if (s == null) return "";
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  // Format EXIF timestamp "2026:03:15 22:24:54" → "Mar 15, 2026, 10:24 PM"
+  function formatExifTs(ts) {
+    if (!ts || ts === '–' || ts === 'Not available') return ts || '–';
+    try {
+      // EXIF format: "YYYY:MM:DD HH:MM:SS" — replace first two colons in date part
+      const normalized = ts.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3');
+      const d = new Date(normalized);
+      if (isNaN(d.getTime())) return ts;
+      return d.toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
+    } catch { return ts; }
+  }
+  async function apiJson(res) {
+    const ct = res.headers.get("content-type") || "";
+    return ct.includes("application/json") ? res.json() : res.text().then(t => { try{return JSON.parse(t);}catch{return {message:t};} });
+  }
+  function spinner(show) { document.getElementById("spinnerOverlay").classList.toggle("show", show); }
+  function toast(msg, type="success") {
+    Toastify({
+      text: msg, duration: 3500, gravity: "top", position: "right",
+      style: { background: type === "success" ? "linear-gradient(135deg,#22c55e,#16a34a)" : type === "error" ? "linear-gradient(135deg,#ef4444,#b91c1c)" : "linear-gradient(135deg,#f59e0b,#d97706)", borderRadius: "12px" }
+    }).showToast();
+  }
+
+  // ── Tab Navigation ───────────────────────────────────────────────────────
+  function showSection(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (id === 'track') fetchMyIssues();
+  }
+
+  // ── Image Auto-Check (runs immediately on file select) ───────────────────
+  let autoCheckAbort = null;
+
+  document.getElementById("image_file").addEventListener("change", async function () {
+    const file = this.files[0];
+    const thumb = document.getElementById("imgThumb");
+
+    // Reset UI
+    document.getElementById("exifPreview").style.display = "none";
+    document.getElementById("locationSection").classList.remove("visible");
+    document.getElementById("imageCheckProgress").style.display = "none";
+    document.getElementById("location").value = "";
+    document.getElementById("location").classList.remove("auto-filled");
+
+    if (!file) { thumb.style.display = "none"; return; }
+
+    // Show thumbnail
+    thumb.src = URL.createObjectURL(file);
+    thumb.style.display = "block";
+
+    // Show loading indicator
+    document.getElementById("imageCheckProgress").style.display = "block";
+
+    // Build form data and POST to /check_image
+    const fd = new FormData();
+    fd.append("image_file", file);
+
+    try {
+      const res = await fetch(`${API}/check_image`, {
+        method: "POST",
+        body: fd,
+        credentials: "include"
+      });
+      const body = await apiJson(res);
+      document.getElementById("imageCheckProgress").style.display = "none";
+
+      if (!res.ok) {
+        toast("Image check failed: " + (body.message || "Unknown error"), "error");
+        return;
+      }
+
+      // Show EXIF preview panel
+      const preview = document.getElementById("exifPreview");
+      preview.style.display = "block";
+
+      const exif = body.exif || {};
+
+      // Timestamp
+      if (exif.image_timestamp) {
+        document.getElementById("exifTimestampText").textContent = "📅 " + formatExifTs(exif.image_timestamp);
+        document.getElementById("exifTimestampRow").style.display = "flex";
+      } else {
+        document.getElementById("exifTimestampRow").style.display = "none";
+      }
+
+      // GPS Location
+      if (exif.exif_location) {
+        document.getElementById("exifLocationText").textContent = "📍 " + exif.exif_location;
+        document.getElementById("exifLocationRow").style.display = "flex";
+        // Auto-fill hidden location input (submitted with form)
+        const locField = document.getElementById("location");
+        locField.value = exif.exif_location;
+        locField.classList.add("auto-filled");
+        // Don't show manual location input since GPS was found
+        document.getElementById("locationSection").classList.remove("visible");
+      } else {
+        document.getElementById("exifLocationRow").style.display = "none";
+        // No GPS – show manual location field
+        document.getElementById("locationSection").classList.add("visible");
+      }
+
+      // Camera info
+      if (exif.camera_make || exif.camera_model) {
+        document.getElementById("exifCameraText").textContent = [exif.camera_make, exif.camera_model].filter(Boolean).join(" ");
+        document.getElementById("exifCameraRow").style.display = "flex";
+      } else {
+        document.getElementById("exifCameraRow").style.display = "none";
+      }
+
+      // AI civic score
+      const scoreNum = parseInt(body.civic_score) || 0;
+      if (body.civic_score) {
+        const scoreClass = scoreNum >= 70 ? "score-high" : scoreNum >= 40 ? "score-mid" : "score-low";
+        const scoreIcon = scoreNum >= 70 ? "bi-patch-check-fill" : scoreNum >= 40 ? "bi-exclamation-circle" : "bi-x-circle";
+        document.getElementById("exifScoreText").innerHTML =
+          `<span class="score-badge ${scoreClass} ms-0"><i class="bi ${scoreIcon}"></i> Civic Score: ${scoreNum}/100</span>`;
+        document.getElementById("exifScoreRow").style.display = "flex";
+      } else {
+        document.getElementById("exifScoreRow").style.display = "none";
+      }
+
+      // AI caption
+      if (body.florence_caption) {
+        document.getElementById("exifCaptionText").textContent = body.florence_caption;
+        document.getElementById("exifCaptionRow").style.display = "flex";
+      } else {
+        document.getElementById("exifCaptionRow").style.display = "none";
+      }
+
+      // Image validity feedback
+      if (!body.image_valid) {
+        toast("⚠️ " + (body.image_msg || "Image may not be valid"), "warning");
+      }
+
+    } catch (err) {
+      document.getElementById("imageCheckProgress").style.display = "none";
+      toast("Could not check image: " + err.message, "error");
+      // Still show location field as fallback
+      document.getElementById("locationSection").classList.add("visible");
+    }
+  });
+
+  // ── Report Form Submit ───────────────────────────────────────────────────
+  document.getElementById("reportForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true; btn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Submitting…';
+    spinner(true);
+
+    const fd = new FormData(document.getElementById("reportForm"));
+    try {
+      const res = await fetch(`${API}/report_issue`, { method: "POST", body: fd, credentials: "include" });
+      const body = await apiJson(res);
+
+      if (res.ok) {
+        toast("Issue reported successfully!");
+
+        // Show validation result card
+        const vr = document.getElementById("validationResult");
+        vr.style.display = "block";
+        const v = body.validation || {};
+        const exif = body.exif || {};
+        const scoreNum = parseInt(v.civic_score) || 0;
+        const scoreClass = scoreNum >= 70 ? "score-high" : scoreNum >= 40 ? "score-mid" : "score-low";
+        const scoreIcon = scoreNum >= 70 ? "bi-patch-check-fill" : scoreNum >= 40 ? "bi-exclamation-circle" : "bi-x-circle";
+
+        vr.className = `${v.image_valid ? 'valid' : 'invalid'}`;
+        vr.style.display = "block";
+
+        document.getElementById("valBadge").innerHTML = v.civic_score
+          ? `<span class="score-badge ${scoreClass}"><i class="bi ${scoreIcon}"></i>Civic Score: ${scoreNum}/100</span>`
+          : `<span class="score-badge ${v.image_valid ? 'score-high':'score-low'}"><i class="bi ${v.image_valid?'bi-check-circle':'bi-x-circle'}"></i>${v.image_valid?'Image Valid':'Image Invalid'}</span>`;
+        document.getElementById("valMsg").textContent = v.image_msg || "";
+
+        if (v.florence_caption) {
+          document.getElementById("captionRow").style.display = "block";
+          document.getElementById("captionText").textContent = v.florence_caption;
+        }
+
+        if (exif.exif_location || exif.image_timestamp) {
+          document.getElementById("exifResultRow").style.display = "block";
+          document.getElementById("exifResultText").textContent = exif.exif_location || "Not available";
+          document.getElementById("exifTimestampResult").textContent = exif.image_timestamp || "Not available";
+        }
+
+        const constituency = (fd.get("constituency") || "").trim();
+        if (constituency) { currentConstituency = constituency; await fetchIssues(constituency); }
+        document.getElementById("reportForm").reset();
+        document.getElementById("imgThumb").style.display = "none";
+        document.getElementById("exifPreview").style.display = "none";
+        document.getElementById("locationSection").classList.remove("visible");
+      } else {
+        toast(body.message || "Submission failed", "error");
+      }
+    } catch(err) {
+      toast("Network error: " + err.message, "error");
+    } finally {
+      spinner(false);
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-send-check me-2"></i>Submit Issue';
+    }
+  });
+
+  // ── Fetch Issues ─────────────────────────────────────────────────────────
+  async function fetchIssues(constituency) {
+    if (!constituency) return;
+    try {
+      spinner(true);
+      const res = await fetch(`${API}/issues/${encodeURIComponent(constituency)}`, { credentials: "include" });
+      const data = await apiJson(res);
+      if (!res.ok) { toast("Error fetching issues", "error"); return; }
+      currentIssues = Array.isArray(data.issues) ? data.issues : [];
+      renderTable(); updateChart();
+    } catch(err) { toast("Network error", "error"); }
+    finally { spinner(false); }
+  }
+
+  function renderTable() {
+    const tbody = document.querySelector("#issuesTable tbody");
+    tbody.innerHTML = "";
+    if (!currentIssues.length) { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">No issues found. Try a different constituency.</td></tr>`; return; }
+    currentIssues.forEach(issue => {
+      const date = issue.created_at ? new Date(issue.created_at).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : "–";
+      const id = esc(issue.id);
+      const locDisplay = issue.exif_location || issue.location || "–";
+      const ts = issue.image_timestamp ? formatExifTs(issue.image_timestamp) : "–";
+      const alreadyUpvoted = issue.user_upvoted;
+      const upvoteBtnClass = alreadyUpvoted ? "upvote-btn upvoted" : "upvote-btn";
+      const upvoteBtnTitle = alreadyUpvoted ? "Already upvoted" : "Upvote this issue";
+      const imgThumb = issue.image_url
+        ? `<img src="${esc(issue.image_url)}" alt="issue" style="max-height:36px;max-width:52px;border-radius:6px;border:1.5px solid #d1d9f0;cursor:pointer;margin-top:3px" onclick="window.open('${esc(issue.image_url)}','_blank')" title="View photo">`
+        : '';
+      tbody.insertAdjacentHTML("beforeend", `
+        <tr>
+          <td>
+            <div style="font-weight:600;color:#1e3c72">${esc(issue.title)}</div>
+            <div style="font-size:.78rem;color:#6b7280;margin-top:3px">
+              <i class="bi bi-arrow-up-circle text-primary"></i> <span id="upvote-${id}">${esc(issue.upvotes)}</span> upvotes
+              <button class="${upvoteBtnClass} ms-2" data-issue-id="${id}" ${alreadyUpvoted ? 'disabled' : ''} title="${upvoteBtnTitle}">
+                <i class="bi bi-hand-thumbs-up me-1"></i>${alreadyUpvoted ? 'Upvoted' : 'Upvote'}
+              </button>
+            </div>
+            ${imgThumb}
+          </td>
+          <td><span style="background:#e0e7ff;color:#3730a3;border-radius:50px;padding:2px 10px;font-size:.78rem;font-weight:600">${esc(issue.category)}</span></td>
+          <td>${esc(issue.constituency)}</td>
+          <td style="font-size:.82rem;max-width:160px;word-break:break-word">${esc(locDisplay)}</td>
+          <td style="font-size:.82rem">${esc(ts)}</td>
+          <td>${esc(date)}</td>
+        </tr>`);
+    });
+  }
+
+  document.querySelector("#issuesTable tbody").addEventListener("click", async e => {
+    const btn = e.target.closest(".upvote-btn");
+    if (!btn || btn.disabled) return;
+    const id = btn.dataset.issueId;
+    btn.disabled = true;
+    try {
+      const res = await fetch(`${API}/upvote/${encodeURIComponent(id)}`, { method: "POST", credentials: "include" });
+      const body = await apiJson(res);
+      if (res.ok) {
+        document.getElementById(`upvote-${id}`).textContent = body.upvotes;
+        const local = currentIssues.find(i => i.id === id);
+        if (local) { local.upvotes = body.upvotes; local.user_upvoted = true; updateChart(); }
+        if (body.already_upvoted) {
+          toast("You already upvoted this issue!", "info");
+          btn.classList.add("upvoted");
+          btn.innerHTML = '<i class="bi bi-hand-thumbs-up me-1"></i>Upvoted';
+          btn.disabled = true;
+        } else {
+          toast("Upvoted!", "info");
+          btn.classList.add("upvoted");
+          btn.innerHTML = '<i class="bi bi-hand-thumbs-up me-1"></i>Upvoted';
+          btn.disabled = true;
+        }
+      } else {
+        toast(body.message || "Upvote failed", "error");
+        btn.disabled = false;
+      }
+    } catch(e) { toast("Upvote failed","error"); btn.disabled = false; }
+  });
+
+  // ── Chart ─────────────────────────────────────────────────────────────────
+  function updateChart() {
+    if (chartMode === "category") {
+      const map = {};
+      currentIssues.forEach(i => { const c = (i.category||"Other"); map[c] = (map[c]||0) + Number(i.upvotes||0); });
+      renderChart(map, `Upvotes by Category – ${currentConstituency||"all"}`);
+    } else {
+      fetch(`${API}/issues/constituency_chart`).then(r=>r.json()).then(data => {
+        const map = {}; data.forEach(r => { map[r.constituency] = r.total_upvotes; });
+        renderChart(map, "Upvotes by Constituency");
+      });
+    }
+  }
+
+  function renderChart(map, title) {
+    const labels = Object.keys(map), values = Object.values(map);
+    const colors = labels.map((_,i) => `hsl(${220+i*18},65%,55%)`);
+    if (!chart) {
+      chart = new Chart(document.getElementById("issuesChart"), {
+        type: "bar",
+        data: { labels, datasets: [{ label: title, data: values, backgroundColor: colors, borderRadius: 6 }] },
+        options: { responsive:true, plugins:{ legend:{display:false}, title:{display:true,text:title,font:{size:14,weight:'600'},color:'#1e3c72'} }, scales:{ x:{grid:{display:false}}, y:{grid:{color:'rgba(0,0,0,.04)'}} } }
+      });
+    } else {
+      chart.data.labels = labels;
+      chart.data.datasets[0] = { ...chart.data.datasets[0], label:title, data:values, backgroundColor:colors };
+      chart.options.plugins.title.text = title;
+      chart.update();
+    }
+  }
+
+  document.getElementById("btnByConstituency").addEventListener("click", () => { chartMode="constituency"; updateChart(); });
+  document.getElementById("btnByCategory").addEventListener("click", () => { chartMode="category"; updateChart(); });
+  document.getElementById("searchBtn").addEventListener("click", () => {
+    const c = document.getElementById("searchConstituency").value.trim();
+    if (!c) { toast("Enter a constituency name","info"); return; }
+    currentConstituency = c; fetchIssues(c);
+  });
+  document.getElementById("searchConstituency").addEventListener("keyup", e => { if(e.key==="Enter") document.getElementById("searchBtn").click(); });
+
+  // ── My Tracker (session-based, no manual UID) ─────────────────────────────
+  async function fetchMyIssues() {
+    spinner(true);
+    try {
+      const res = await fetch(`${API}/issues/my`, { credentials: "include" });
+      const data = await apiJson(res);
+      const tbody = document.querySelector("#trackerTable tbody");
+      tbody.innerHTML = "";
+      if (!res.ok) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">${esc(data.message || "Could not load issues.")}</td></tr>`;
+        return;
+      }
+      if (!data || !data.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">You haven't reported any issues yet.</td></tr>`;
+        return;
+      }
+      data.forEach(issue => {
+        const ackBadge = issue.acknowledged
+          ? `<span class="ack-badge-yes"><i class="bi bi-check-circle-fill me-1"></i>Acknowledged</span>`
+          : `<span class="ack-badge-no"><i class="bi bi-hourglass me-1"></i>Pending</span>`;
+        tbody.insertAdjacentHTML("beforeend", `
+          <tr>
+            <td style="font-weight:600">${esc(issue.title)}</td>
+            <td><span style="background:#e0e7ff;color:#3730a3;border-radius:50px;padding:2px 10px;font-size:.78rem;font-weight:600">${esc(issue.category)}</span></td>
+            <td>${ackBadge}</td>
+            <td><button class="btn btn-sm" style="border-radius:50px;background:var(--accent);color:#fff;font-size:.78rem" onclick='showModal(${JSON.stringify(issue)})'>View More</button></td>
+          </tr>`);
+      });
+    } catch(err) { toast("Error fetching your complaints","error"); }
+    finally { spinner(false); }
+  }
+
+  function showModal(issue) {
+    const locationDisplay = issue.exif_location !== "Not available" && issue.exif_location
+      ? `${issue.exif_location} <span style="font-size:.78rem;color:#22c55e">(GPS extracted)</span>`
+      : esc(issue.location);
+    const imgHtml = issue.image_url
+      ? `<div class="detail-row"><span class="detail-label"><i class="bi bi-image me-1"></i>Photo</span><span class="detail-value"><a href="${esc(issue.image_url)}" target="_blank"><img src="${esc(issue.image_url)}" alt="issue" style="max-height:120px;max-width:100%;border-radius:10px;border:2px solid #d1d9f0;margin-top:4px"></a></span></div>`
+      : '';
+    document.getElementById("modalContent").innerHTML = `
+      <div class="detail-row"><span class="detail-label"><i class="bi bi-card-heading me-1"></i>Title</span><span class="detail-value">${esc(issue.title)}</span></div>
+      <div class="detail-row"><span class="detail-label"><i class="bi bi-chat-text me-1"></i>Description</span><span class="detail-value">${esc(issue.description)}</span></div>
+      <div class="detail-row"><span class="detail-label"><i class="bi bi-tag me-1"></i>Category</span><span class="detail-value">${esc(issue.category)}</span></div>
+      <div class="detail-row"><span class="detail-label"><i class="bi bi-geo me-1"></i>Constituency</span><span class="detail-value">${esc(issue.constituency)}</span></div>
+      <div class="detail-row"><span class="detail-label"><i class="bi bi-pin-map me-1"></i>Location</span><span class="detail-value">${locationDisplay}</span></div>
+      <div class="detail-row"><span class="detail-label"><i class="bi bi-clock me-1"></i>Image Taken</span><span class="detail-value">${formatExifTs(issue.image_timestamp)}</span></div>
+      ${imgHtml}
+      <div class="detail-row"><span class="detail-label"><i class="bi bi-arrow-up-circle me-1"></i>Upvotes</span><span class="detail-value">${esc(issue.upvotes)}</span></div>
+      <div class="detail-row"><span class="detail-label"><i class="bi bi-person-check me-1"></i>Assigned To</span><span class="detail-value">${esc(issue.assigned_to)}</span></div>
+      <div class="detail-row"><span class="detail-label"><i class="bi bi-calendar-check me-1"></i>Deadline</span><span class="detail-value">${esc(issue.max_deadline)}</span></div>
+      ${issue.proof_photo_url !== "To be done" ? `<div class="detail-row"><span class="detail-label"><i class="bi bi-image me-1"></i>Proof Photo</span><span class="detail-value"><a href="${API}${issue.proof_photo_url}" target="_blank" class="text-primary">View Proof</a></span></div>` : ""}
+    `;
+    new bootstrap.Modal(document.getElementById("viewMoreModal")).show();
+  }
+
+  // ── Logout ────────────────────────────────────────────────────────────────
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    try {
+      await fetch(`${API}/logout`, { method:"POST", credentials:"include" });
+    } catch {}
+    localStorage.removeItem("civic_user");
+    toast("Logged out successfully");
+    setTimeout(() => window.location.href = "/login", 700);
+  });
+  // ── Chatbot ──────────────────────────────────────────────────────────────
+  (function () {
+    const panel      = document.getElementById('chatPanel');
+    const toggleBtn  = document.getElementById('chatToggleBtn');
+    const closeBtn   = document.getElementById('chatCloseBtn');
+    const msgsEl     = document.getElementById('chatMessages');
+    const input      = document.getElementById('chatInput');
+    const sendBtn    = document.getElementById('chatSendBtn');
+    const badge      = document.getElementById('chatBadge');
+    const btnIcon    = document.getElementById('chatBtnIcon');
+    let   history    = [];   // [{role,content}]
+    let   opened     = false;
+    let   greeted    = false;
+
+    function scrollBottom() { msgsEl.scrollTop = msgsEl.scrollHeight; }
+
+    function addMsg(role, text, isTyping = false) {
+      const div = document.createElement('div');
+      div.className = `chat-msg ${role}${isTyping ? ' typing' : ''}`;
+      // Simple markdown: **bold**
+      div.innerHTML = text
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+        .replace(/\n/g,'<br>');
+      msgsEl.appendChild(div);
+      scrollBottom();
+      return div;
+    }
+
+    async function sendMessage() {
+      const msg = input.value.trim();
+      if (!msg || sendBtn.disabled) return;
+      input.value = '';
+      addMsg('user', msg);
+      history.push({role:'user', content: msg});
+
+      sendBtn.disabled = true;
+      const typingEl = addMsg('bot', '⏳ Thinking…', true);
+
+      try {
+        const res = await fetch(`${API}/chat`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          credentials: 'include',
+          body: JSON.stringify({ message: msg, history: history.slice(0,-1) })
+        });
+        typingEl.remove();
+
+        // Session expired — tell the user and redirect to login
+        if (res.status === 401) {
+          addMsg('bot', '⚠️ Your session has expired. Please **log in again** to continue.');
+          localStorage.removeItem('civic_user');
+          setTimeout(() => window.location.href = '/login', 2500);
+          return;
+        }
+
+        const data = await res.json();
+        if (!res.ok) {
+          addMsg('bot', '⚠️ ' + (data.message || 'Something went wrong. Please try again.'));
+          return;
+        }
+
+        const reply = data.reply || 'Sorry, I could not understand that.';
+        addMsg('bot', reply);
+        history.push({role:'assistant', content: reply});
+        // cap history to last 20 turns
+        if (history.length > 20) history = history.slice(-20);
+      } catch (err) {
+        typingEl.remove();
+        addMsg('bot', 'Network error. Please check your connection and try again.');
+      } finally {
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    }
+
+    function openChat() {
+      panel.classList.add('open');
+      btnIcon.className = 'bi bi-x-lg';
+      badge.style.display = 'none';
+      opened = true;
+      input.focus();
+      if (!greeted) {
+        greeted = true;
+        const name = currentUser ? currentUser.username : 'there';
+        addMsg('bot',
+          `Hi **${name}**! 👋 I'm your Civic Assistant.\n` +
+          `Ask me anything about your complaints — status, deadlines, assigned officers, or upvotes.`);
+      }
+    }
+
+    function closeChat() {
+      panel.classList.remove('open');
+      btnIcon.className = 'bi bi-chat-dots-fill';
+    }
+
+    toggleBtn.addEventListener('click', () => opened && panel.classList.contains('open') ? closeChat() : openChat());
+    closeBtn.addEventListener('click', closeChat);
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+
+    // Show badge dot after 3s to attract attention (first time only)
+    setTimeout(() => { if (!opened) { badge.style.display = 'flex'; } }, 3000);
+  })();
+</script>
+</body>
+</html>
